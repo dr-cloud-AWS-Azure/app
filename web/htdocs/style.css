@@ -31,7 +31,7 @@ button { cursor: pointer; }
 /* ---------- shell ---------- */
 .layout { min-height: 100vh; display: grid; grid-template-columns: 200px minmax(0, 1fr); }
 .sidebar {
-  position: sticky; top: 0; height: 100vh;
+  position: sticky; top: var(--notice-height, 0px); height: calc(100vh - var(--notice-height, 0px));
   padding: 28px 18px;
   display: flex; flex-direction: column; gap: 40px;
 }
@@ -322,3 +322,8 @@ dialog::backdrop { background: rgba(28, 43, 74, .35); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; }
 }
+
+/* 읽기 전용 모드 안내 (notice.js) */
+.notice-banner { position: sticky; top: 0; z-index: 20; padding: 10px 16px; background: var(--marker); color: var(--ink); font-weight: 500; text-align: center; }
+.notice-banner[hidden] { display: none; }
+.auth-page .notice-banner { position: fixed; left: 0; right: 0; }

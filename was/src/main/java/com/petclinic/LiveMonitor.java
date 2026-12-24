@@ -19,7 +19,7 @@ public class LiveMonitor {
  private final MonitorCoordinator coordinator;
  private final boolean enabled;
  public LiveMonitor(ChannelRepository channels, LiveRepository lives, ChzzkClient client, MonitorCoordinator coordinator,
-                    @org.springframework.beans.factory.annotation.Value("${petclinic.monitor.enabled:true}") boolean enabled) {
+                    @org.springframework.beans.factory.annotation.Value("#{${petclinic.monitor.enabled:true} and !${petclinic.read-only}}") boolean enabled) {
   this.channels = channels; this.lives = lives; this.client = client; this.coordinator = coordinator; this.enabled = enabled;
  }
  public String status() { return coordinator.status(); }
