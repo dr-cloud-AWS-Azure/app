@@ -1,0 +1,43 @@
+# 로컬 실행용. 클러스터 배포에는 쓰지 않는다 (k8s 저장소의 apps/petclinic 차트가 한다)
+#   DB_PASSWORD=... DB_ROOT_PASSWORD=... docker compose up -d --build  →  http://localhost:8080
+name: petclinic
+services:
+  db:
+    image: mysql:8.0
+    # Azure MySQL · RDS 와 같은 값 (테이블 이름을 소문자로 저장한다)
+    command: ["--lower-case-table-names=1"]
+    environment:
+      MYSQL_DATABASE: petclinic
+      MYSQL_USER: petclinic
+      MYSQL_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 넣어 주세요}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD 를 넣어 주세요}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  was:
+    build: ./was
+    # k8s 의 Secret petclinic-db 와 같은 환경 변수를 쓴다
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/petclinic
+      SPRING_DATASOURCE_USERNAME: petclinic
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 넣어 주세요}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./web
+    environment:
+      WAS_URL: http://was:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      - was
+
+volumes:
+  mysql_data:
