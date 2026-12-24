@@ -26,6 +26,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/petclinic
       SPRING_DATASOURCE_USERNAME: petclinic
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 넣어 주세요}
+      READ_ONLY: ${READ_ONLY:-false}
     depends_on:
       db:
         condition: service_healthy

@@ -25,10 +25,12 @@ app/
 |---|---|---|
 | was | `SPRING_DATASOURCE_URL` · `SPRING_DATASOURCE_USERNAME` · `SPRING_DATASOURCE_PASSWORD` | DB 접속 정보. k8s 에서는 Secret `petclinic-db` 가 넣는다 |
 | was | `COOKIE_SECURE` | HTTPS 로 서비스할 때 `true`. 기본값 `false` |
+| was | `READ_ONLY` | `true` 면 읽기 전용. 조회 · 로그인만 되고 쓰기는 503, 화면 위에 안내가 뜬다. 기본값 `false` |
 | web | `WAS_URL` | `/api` 를 넘길 주소. 기본값 `http://was` (k8s Service) |
 
 - 두 앱 모두 8080 포트, UID 10001 로 실행한다. probe 는 `/actuator/health/liveness` · `/actuator/health/readiness` 다.
 - DB 테이블은 was 가 시작할 때 Flyway 가 만든다. 테이블을 바꿀 때는 `V6__설명.sql` 처럼 다음 번호 파일을 추가하고, 이미 적용된 파일은 고치지 않는다.
+- 읽기 전용 모드는 Failback 정합성 검증 때 쓴다. k8s 차트의 `was.config.READ_ONLY` 를 `"true"` 로 바꾸면 파드가 다시 뜨면서 켜진다. 로그인 세션은 계속 DB 에 쓰므로 `spring_session` · `spring_session_attributes` 는 비교에서 뺀다.
 - 로컬 실행: `DB_PASSWORD=... DB_ROOT_PASSWORD=... docker compose up -d --build` → http://localhost:8080
 - was 테스트: `cd was && mvn test`
 
