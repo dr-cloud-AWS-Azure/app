@@ -1,6 +1,6 @@
 # app
 
-petclinic 애플리케이션 소스. `web`(프론트) · `was`(API) 두 이미지를 만든다.
+petclinic 애플리케이션 소스. 일정 · 루틴 관리와 치지직 방송 확인을 하는 웹 앱이고, `web`(Apache) · `was`(Spring Boot API) 두 이미지를 만든다.
 
 ## 1. 구조
 
@@ -10,9 +10,27 @@ app/
 │   ├── CODEOWNERS
 │   └── workflows/
 │       └── app.build.yml      빌드 검증 · ECR/ACR push · k8s 이미지 태그 갱신
-├── web/                       web 소스 + Dockerfile
-└── was/                       was 소스 + Dockerfile
+├── web/                       Apache HTTP Server
+│   ├── Dockerfile
+│   ├── petclinic.conf         /api 프록시 · probe 응답
+│   └── htdocs/                정적 화면
+├── was/                       Java 21 · Spring Boot
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/                   소스 · 테스트 · DB 테이블 SQL(db/migration)
+└── docker-compose.yml         로컬 실행용 (web · was · MySQL)
 ```
+
+| 앱 | 환경 변수 | 설명 |
+|---|---|---|
+| was | `SPRING_DATASOURCE_URL` · `SPRING_DATASOURCE_USERNAME` · `SPRING_DATASOURCE_PASSWORD` | DB 접속 정보. k8s 에서는 Secret `petclinic-db` 가 넣는다 |
+| was | `COOKIE_SECURE` | HTTPS 로 서비스할 때 `true`. 기본값 `false` |
+| web | `WAS_URL` | `/api` 를 넘길 주소. 기본값 `http://was` (k8s Service) |
+
+- 두 앱 모두 8080 포트, UID 10001 로 실행한다. probe 는 `/actuator/health/liveness` · `/actuator/health/readiness` 다.
+- DB 테이블은 was 가 시작할 때 Flyway 가 만든다. 테이블을 바꿀 때는 `V6__설명.sql` 처럼 다음 번호 파일을 추가하고, 이미 적용된 파일은 고치지 않는다.
+- 로컬 실행: `DB_PASSWORD=... DB_ROOT_PASSWORD=... docker compose up -d --build` → http://localhost:8080
+- was 테스트: `cd was && mvn test`
 
 앱을 추가하면 `{앱}/Dockerfile`, `app.build.yml` 의 `matrix.app`, infra `shared` 의 저장소 목록, k8s `apps/petclinic` 차트(values · 템플릿의 앱 목록)에 같은 이름을 넣는다.
 
